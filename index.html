@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IBAN Bilgileri - TOLGA DOĞAN</title>
+    <title>MT DIGITAL - IBAN Bilgileri | TOLGA DOĞAN</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Inter Google Font -->
+    <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    
     <script>
         tailwind.config = {
             theme: {
@@ -17,144 +18,387 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bgStart: '#0a0c12',
+                        bgEnd: '#141824',
+                        neonCyan: '#00d2ff',
+                        neonPurple: '#9d4edd',
                     }
                 }
             }
         }
     </script>
+
+    <style>
+        /* Koyu fütüristik devre kartı ve neon parlama arka planı */
+        body {
+            background-color: #0a0c12;
+            background-image: 
+                radial-gradient(circle at 25% 22%, rgba(0, 210, 255, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 75% 28%, rgba(157, 78, 221, 0.16) 0%, transparent 48%),
+                linear-gradient(160deg, #0a0c12 0%, #141824 55%, #090b10 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Kullanıcının klasöre 131056.jpg koyması durumunda opsiyonel arka plan katmanı */
+        #optional-bg-image {
+            background-image: url('131056.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Buzlu Cam (Glassmorphism) Ana Kart */
+        .glass-card {
+            background: rgba(18, 22, 33, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 210, 255, 0.25);
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.7),
+                0 0 30px rgba(0, 210, 255, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        /* Kopyalanabilir Satır Kutuları */
+        .copy-box {
+            background: rgba(12, 15, 24, 0.7);
+            border: 1px solid rgba(157, 78, 221, 0.28);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .copy-box:hover {
+            background: rgba(24, 30, 46, 0.9);
+            border-color: rgba(0, 210, 255, 0.7);
+            box-shadow: 0 0 22px rgba(0, 210, 255, 0.18);
+            transform: translateY(-2px);
+        }
+
+        .copy-box:active {
+            transform: scale(0.985);
+        }
+
+        /* Kopyalama anındaki aktif parlama durumu */
+        .copy-box.copied-active {
+            border-color: #00d2ff;
+            background: rgba(0, 210, 255, 0.14);
+            box-shadow: 0 0 26px rgba(0, 210, 255, 0.3);
+        }
+
+        /* Üst neon geçiş çizgisi */
+        .neon-line {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00d2ff, #9d4edd, transparent);
+        }
+    </style>
 </head>
-<body class="bg-white text-neutral-900 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 antialiased selection:bg-neutral-900 selection:text-white">
+<body class="text-slate-100 flex flex-col items-center justify-center p-4 sm:p-8 antialiased selection:bg-cyan-400 selection:text-slate-950 relative">
 
-    <!-- Ana İçerik Konteyneri -->
-    <main class="w-full max-w-md flex flex-col gap-4">
-        
-        <!-- IBAN Kartı -->
-        <button 
-            type="button"
-            onclick="copyText('TR970006400000134261095451', 'IBAN kopyalandı')"
-            class="group w-full text-left bg-white border border-neutral-200 hover:border-neutral-400 active:scale-[0.99] rounded-2xl p-5 transition-all duration-200 flex items-center justify-between gap-4 cursor-pointer focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
-            aria-label="IBAN Numarasını Kopyala"
-        >
-            <div class="min-w-0 flex-1">
-                <span class="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-1.5">
-                    IBAN
-                </span>
-                <!-- Görsel olarak okunaklı olması için 4'lü bloklar halinde gösterilir, tıklandığında boşluksuz kopyalanır -->
-                <span class="block font-mono text-sm sm:text-base font-medium text-neutral-900 tracking-tight break-all">
-                    TR97 0006 4000 0013 4261 0954 51
-                </span>
-            </div>
+    <!-- Opsiyonel Arka Plan Görseli Katmanı (131056.jpg mevcutsa görünür olur) -->
+    <div id="optional-bg-image" class="fixed inset-0 opacity-0 transition-opacity duration-500 pointer-events-none z-0"></div>
+    <div id="optional-bg-overlay" class="fixed inset-0 bg-slate-950/65 opacity-0 transition-opacity duration-500 pointer-events-none z-0"></div>
+
+    <!-- Arka Plan Vektörel Devre Kartı / Tech Grid Katmanı (Harici dosya gerektirmez) -->
+    <svg class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-35" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <pattern id="tech-grid" width="60" height="60" patternUnits="userSpaceOnUse">
+                <path d="M 60 0 L 0 0 0 60" fill="none" stroke="rgba(0, 210, 255, 0.08)" stroke-width="1"/>
+                <circle cx="0" cy="0" r="1.5" fill="rgba(157, 78, 221, 0.25)"/>
+            </pattern>
+            <linearGradient id="circuit-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00d2ff" stop-opacity="0.35"/>
+                <stop offset="50%" stop-color="#9d4edd" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#00d2ff" stop-opacity="0.1"/>
+            </linearGradient>
+        </defs>
+        <!-- Arka Plan Izgarası -->
+        <rect width="100%" height="100%" fill="url(#tech-grid)"/>
+        <!-- Dekoratif Devre Hatları ve Düğüm Noktaları -->
+        <g stroke="url(#circuit-grad)" stroke-width="1.2" fill="none">
+            <path d="M 0 120 L 140 120 L 190 170 L 340 170"/>
+            <circle cx="340" cy="170" r="3" fill="#00d2ff"/>
+            <path d="M 100% 180 L calc(100% - 160px) 180 L calc(100% - 210px) 230 L calc(100% - 360px) 230"/>
+            <circle cx="calc(100% - 360px)" cy="230" r="3" fill="#9d4edd"/>
+            <path d="M 80 100% L 80 calc(100% - 140px) L 130 calc(100% - 190px) L 130 calc(100% - 300px)"/>
+            <circle cx="130" cy="calc(100% - 300px)" r="3" fill="#00d2ff"/>
+            <path d="M calc(100% - 90px) 100% L calc(100% - 90px) calc(100% - 160px) L calc(100% - 150px) calc(100% - 220px)"/>
+            <circle cx="calc(100% - 150px)" cy="calc(100% - 220px)" r="3" fill="#9d4edd"/>
+        </g>
+    </svg>
+
+    <!-- Ana İçerik Kapsayıcısı -->
+    <div class="relative z-10 w-full max-w-lg flex flex-col items-center">
+
+        <!-- Üst Merkez: Özel Gömülü MT DIGITAL Vektörel (SVG) Logosu -->
+        <header id="brand-header" class="mb-6 sm:mb-8 flex flex-col items-center select-none">
+            <svg class="w-64 sm:w-72 h-auto drop-shadow-[0_10px_25px_rgba(0,0,0,0.6)]" viewBox="0 0 360 225" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MT DIGITAL Logo">
+                <defs>
+                    <!-- Ana Cyan -> Mor Neon Gradyan -->
+                    <linearGradient id="mtNeonGrad" x1="55" y1="30" x2="295" y2="155" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#00d2ff"/>
+                        <stop offset="52%" stop-color="#3b82f6"/>
+                        <stop offset="100%" stop-color="#9d4edd"/>
+                    </linearGradient>
+                    <!-- İç Çizgi Parlama Gradyanı -->
+                    <linearGradient id="mtInnerGrad" x1="70" y1="40" x2="280" y2="145" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#7ce8ff"/>
+                        <stop offset="50%" stop-color="#60a5fa"/>
+                        <stop offset="100%" stop-color="#c084fc"/>
+                    </linearGradient>
+                    <!-- Dış Neon Işıma Filtresi -->
+                    <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+                        <feGaussianBlur stdDeviation="5" result="blur1"/>
+                        <feGaussianBlur stdDeviation="11" result="blur2"/>
+                        <feMerge>
+                            <feMergeNode in="blur2"/>
+                            <feMergeNode in="blur1"/>
+                            <feMergeNode in="SourceGraphic"/>
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <!-- Arka Plan İnce Tekno Halka -->
+                <circle cx="176" cy="92" r="76" stroke="url(#mtNeonGrad)" stroke-width="1" stroke-opacity="0.22" stroke-dasharray="6 4"/>
+                <circle cx="176" cy="92" r="64" stroke="#00d2ff" stroke-width="0.8" stroke-opacity="0.16"/>
+
+                <!-- Geometrik M ve T Monogramı (Dış Kontur + Işıma) -->
+                <g filter="url(#neonGlow)">
+                    <!-- M Harfi Geometrik Gövde -->
+                    <path d="M 78 142 L 104 42 L 144 96 L 184 42 L 268 42" 
+                          stroke="url(#mtNeonGrad)" stroke-width="11" stroke-linecap="square" stroke-linejoin="miter"/>
+                    <path d="M 104 142 L 120 82 L 144 115 L 168 82 L 168 142" 
+                          stroke="url(#mtNeonGrad)" stroke-width="9" stroke-linecap="square" stroke-linejoin="miter"/>
+                    
+                    <!-- T Harfi Dikey Gövde ve Üst Bar -->
+                    <path d="M 212 62 L 268 62" 
+                          stroke="url(#mtNeonGrad)" stroke-width="9" stroke-linecap="square"/>
+                    <path d="M 212 62 L 212 142" 
+                          stroke="url(#mtNeonGrad)" stroke-width="11" stroke-linecap="square"/>
+
+                    <!-- Sağ Üst Köşe Dijital Piksel Kareleri -->
+                    <rect x="278" y="34" width="13" height="13" rx="1.5" stroke="#9d4edd" stroke-width="3" fill="rgba(157, 78, 221, 0.25)"/>
+                    <rect x="278" y="56" width="8" height="8" rx="1" fill="#00d2ff"/>
+                    <rect x="296" y="52" width="6" height="6" rx="1" fill="#9d4edd"/>
+                </g>
+
+                <!-- İç Keskin Vurgu Çizgisi -->
+                <path d="M 78 142 L 104 42 L 144 96 L 184 42 L 268 42" 
+                      stroke="url(#mtInnerGrad)" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" opacity="0.9"/>
+                <path d="M 212 62 L 212 142" 
+                      stroke="url(#mtInnerGrad)" stroke-width="2.2" stroke-linecap="square" opacity="0.9"/>
+
+                <!-- Alt Tipografi: MT DIGITAL -->
+                <text x="180" y="196" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="800" font-size="31" letter-spacing="4.5">
+                    <tspan fill="#00d2ff">MT</tspan>
+                    <tspan fill="#e2e8f0" dx="6">DIGITAL</tspan>
+                </text>
+            </svg>
+        </header>
+
+        <!-- Buzlu Cam (Glassmorphism) Hesap Bilgileri Kartı -->
+        <main class="w-full glass-card rounded-3xl p-5 sm:p-7">
             
-            <!-- Kopyala İkonu -->
-            <div class="shrink-0 w-10 h-10 rounded-xl bg-neutral-50 group-hover:bg-neutral-100 flex items-center justify-center text-neutral-500 group-hover:text-neutral-900 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-                </svg>
-            </div>
-        </button>
+            <!-- Üst Neon Vurgu Çizgisi -->
+            <div class="neon-line w-2/3 mx-auto mb-5 opacity-85"></div>
 
-        <!-- Ad Soyad Kartı -->
-        <button 
-            type="button"
-            onclick="copyText('TOLGA DOĞAN', 'Ad Soyad kopyalandı')"
-            class="group w-full text-left bg-white border border-neutral-200 hover:border-neutral-400 active:scale-[0.99] rounded-2xl p-5 transition-all duration-200 flex items-center justify-between gap-4 cursor-pointer focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
-            aria-label="Ad Soyad Kopyala"
-        >
-            <div class="min-w-0 flex-1">
-                <span class="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-1.5">
-                    Ad Soyad
+            <!-- Üst Bilgilendirme Satırı -->
+            <div class="flex items-center justify-between mb-4 px-1">
+                <span class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-400 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    Banka Hesap Bilgileri
                 </span>
-                <span class="block text-base sm:text-lg font-medium text-neutral-900 tracking-tight">
-                    TOLGA DOĞAN
-                </span>
+                <span class="text-[11px] text-slate-400">Kopyalamak için tıklayın</span>
             </div>
 
-            <!-- Kopyala İkonu -->
-            <div class="shrink-0 w-10 h-10 rounded-xl bg-neutral-50 group-hover:bg-neutral-100 flex items-center justify-center text-neutral-500 group-hover:text-neutral-900 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
-                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
-                </svg>
+            <!-- Alt Alta Kopyalanabilir Kutular -->
+            <div class="flex flex-col gap-3.5">
+                
+                <!-- 1. Kutu: AD SOYAD -->
+                <button 
+                    type="button"
+                    id="btn-name"
+                    onclick="handleCopy('TOLGA DOĞAN', 'Ad Soyad kopyalandı', 'btn-name', 'badge-name')"
+                    class="copy-box group w-full text-left rounded-2xl p-4 sm:p-4.5 flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-400/60"
+                    aria-label="Ad Soyad Bilgisini Kopyala"
+                >
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-purple-400">
+                                AD SOYAD
+                            </span>
+                            <!-- Kutu İçi Kopyalandı Rozeti -->
+                            <span id="badge-name" class="hidden text-[11px] font-semibold text-emerald-300 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full">
+                                Kopyalandı ✓
+                            </span>
+                        </div>
+                        <span class="block text-base sm:text-lg font-bold text-white tracking-wide group-hover:text-purple-100 transition-colors">
+                            TOLGA DOĞAN
+                        </span>
+                    </div>
+
+                    <!-- Sağ Kopyala İkonu -->
+                    <div class="shrink-0 w-10 h-10 rounded-xl bg-slate-900/90 border border-slate-700/80 group-hover:border-purple-400/60 group-hover:bg-purple-500/15 flex items-center justify-center text-slate-400 group-hover:text-purple-300 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                    </div>
+                </button>
+
+                <!-- 2. Kutu: IBAN -->
+                <button 
+                    type="button"
+                    id="btn-iban"
+                    onclick="handleCopy('TR970006400000134261095451', 'IBAN numarası kopyalandı', 'btn-iban', 'badge-iban')"
+                    class="copy-box group w-full text-left rounded-2xl p-4 sm:p-4.5 flex items-center justify-between gap-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+                    aria-label="IBAN Numarasını Kopyala"
+                >
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-cyan-400">
+                                IBAN
+                            </span>
+                            <!-- Kutu İçi Kopyalandı Rozeti -->
+                            <span id="badge-iban" class="hidden text-[11px] font-semibold text-emerald-300 bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 rounded-full">
+                                Kopyalandı ✓
+                            </span>
+                        </div>
+                        <!-- Görsel olarak okunaklı boşluklu format; tıklandığında boşluksuz kopyalanır -->
+                        <span class="block font-mono text-sm sm:text-[15px] font-semibold text-white tracking-tight break-all group-hover:text-cyan-100 transition-colors">
+                            TR97 0006 4000 0013 4261 0954 51
+                        </span>
+                    </div>
+
+                    <!-- Sağ Kopyala İkonu -->
+                    <div class="shrink-0 w-10 h-10 rounded-xl bg-slate-900/90 border border-slate-700/80 group-hover:border-cyan-400/60 group-hover:bg-cyan-500/15 flex items-center justify-center text-slate-400 group-hover:text-cyan-300 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                        </svg>
+                    </div>
+                </button>
+
             </div>
-        </button>
+        </main>
+    </div>
 
-    </main>
-
-    <!-- Kopyalandı Bildirimi (Toast) -->
+    <!-- Alt Kısım Neon Toast Bildirimi -->
     <div 
         id="toast" 
         role="status" 
         aria-live="polite"
-        class="fixed bottom-8 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none transition-all duration-300 ease-out bg-neutral-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-6 opacity-0 pointer-events-none transition-all duration-300 ease-out z-50 bg-[#0d121f]/95 backdrop-blur-md text-white text-sm font-medium px-5 py-3 rounded-full border border-cyan-400/50 shadow-[0_0_25px_rgba(0,210,255,0.35)] flex items-center gap-2.5"
     >
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400">
-            <polyline points="20 6 9 17 4 12"/>
-        </svg>
-        <span id="toast-message">Kopyalandı</span>
+        <span class="w-5 h-5 rounded-full bg-cyan-500/20 border border-cyan-400/60 flex items-center justify-center text-cyan-300">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+            </svg>
+        </span>
+        <span id="toast-message" class="tracking-wide">Kopyalandı</span>
     </div>
 
-    <!-- Kopyalama İşlemi ve Bildirim Kontrolü -->
     <script>
-        let toastTimeout;
+        let toastTimer = null;
+        const badgeTimers = {};
+
+        // Opsiyonel: Aynı klasörde '131056.jpg' varsa arka plan katmanı olarak yükler,
+        // yoksa gömülü SVG logo ve devre arka planı kesintisiz görünür.
+        window.addEventListener('DOMContentLoaded', () => {
+            const testImg = new Image();
+            testImg.src = '131056.jpg';
+            testImg.onload = () => {
+                const bgLayer = document.getElementById('optional-bg-image');
+                const bgOverlay = document.getElementById('optional-bg-overlay');
+                if (bgLayer && bgOverlay) {
+                    bgLayer.classList.remove('opacity-0');
+                    bgLayer.classList.add('opacity-40');
+                    bgOverlay.classList.remove('opacity-0');
+                    bgOverlay.classList.add('opacity-100');
+                }
+            };
+        });
 
         /**
-         * Verilen metni panoya kopyalar ve kullanıcıya bildirim gösterir.
-         * @param {string} text - Kopyalanacak metin
-         * @param {string} message - Bildirimde görünecek mesaj
+         * Tıklanan bilgiyi panoya kopyalar ve görsel bildirimleri tetikler.
          */
-        function copyText(text, message) {
-            try {
-                // Geçici bir textarea elementi oluşturarak güvenilir kopyalama sağla
-                const tempInput = document.createElement('textarea');
-                tempInput.value = text;
-                tempInput.style.position = 'fixed';
-                tempInput.style.opacity = '0';
-                document.body.appendChild(tempInput);
-                
-                tempInput.select();
-                tempInput.setSelectionRange(0, 99999); // Mobil cihaz uyumluluğu için
-                
-                const successful = document.execCommand('copy');
-                document.body.removeChild(tempInput);
+        function handleCopy(textToCopy, toastText, boxId, badgeId) {
+            copyToClipboard(textToCopy);
+            triggerBoxFeedback(boxId, badgeId);
+            showNeonToast(toastText);
+        }
 
-                if (successful) {
-                    showToast(message);
-                } else if (navigator.clipboard) {
-                    navigator.clipboard.writeText(text).then(() => showToast(message));
+        /**
+         * Tüm tarayıcı ve iFrame ortamlarında çalışan güvenli pano kopyalama
+         */
+        function copyToClipboard(text) {
+            try {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                textArea.style.top = '0';
+                document.body.appendChild(textArea);
+                
+                textArea.focus();
+                textArea.select();
+                textArea.setSelectionRange(0, 99999);
+                
+                const copied = document.execCommand('copy');
+                document.body.removeChild(textArea);
+
+                if (!copied && navigator.clipboard) {
+                    navigator.clipboard.writeText(text);
                 }
             } catch (err) {
-                // Yedek yöntem olarak modern Clipboard API dene
                 if (navigator.clipboard) {
-                    navigator.clipboard.writeText(text)
-                        .then(() => showToast(message))
-                        .catch(e => console.error('Kopyalama başarısız:', e));
+                    navigator.clipboard.writeText(text).catch(e => console.error('Kopyalama hatası:', e));
                 }
             }
         }
 
         /**
-         * Alt kısımda kopyalama bildirimini (toast) görünür yapar.
-         * @param {string} message - Gösterilecek mesaj
+         * Tıklanan kutunun içinde 'Kopyalandı ✓' rozetini gösterir
          */
-        function showToast(message) {
+        function triggerBoxFeedback(boxId, badgeId) {
+            const box = document.getElementById(boxId);
+            const badge = document.getElementById(badgeId);
+            if (!box || !badge) return;
+
+            box.classList.add('copied-active');
+            badge.classList.remove('hidden');
+
+            if (badgeTimers[boxId]) {
+                clearTimeout(badgeTimers[boxId]);
+            }
+
+            badgeTimers[boxId] = setTimeout(() => {
+                box.classList.remove('copied-active');
+                badge.classList.add('hidden');
+            }, 1800);
+        }
+
+        /**
+         * Alt kısımda neon vurgulu toast bildirimini gösterir
+         */
+        function showNeonToast(message) {
             const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toast-message');
-            
-            toastMessage.textContent = message;
-            
-            // Görünür yap
-            toast.classList.remove('opacity-0', 'translate-y-4');
+            const toastMsg = document.getElementById('toast-message');
+            if (!toast || !toastMsg) return;
+
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-6');
             toast.classList.add('opacity-100', 'translate-y-0');
 
-            // Önceki zamanlayıcıyı sıfırla
-            clearTimeout(toastTimeout);
-            
-            // 2 saniye sonra gizle
-            toastTimeout = setTimeout(() => {
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+            }
+
+            toastTimer = setTimeout(() => {
                 toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-4');
-            }, 2000);
+                toast.classList.add('opacity-0', 'translate-y-6');
+            }, 2200);
         }
     </script>
 </body>
