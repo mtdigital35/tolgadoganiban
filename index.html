@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IBAN Bilgileri - TOLGA DOĞAN</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white text-neutral-900 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 antialiased selection:bg-neutral-900 selection:text-white">
+
+    <!-- Ana İçerik Konteyneri -->
+    <main class="w-full max-w-md flex flex-col gap-4">
+        
+        <!-- IBAN Kartı -->
+        <button 
+            type="button"
+            onclick="copyText('TR970006400000134261095451', 'IBAN kopyalandı')"
+            class="group w-full text-left bg-white border border-neutral-200 hover:border-neutral-400 active:scale-[0.99] rounded-2xl p-5 transition-all duration-200 flex items-center justify-between gap-4 cursor-pointer focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
+            aria-label="IBAN Numarasını Kopyala"
+        >
+            <div class="min-w-0 flex-1">
+                <span class="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-1.5">
+                    IBAN
+                </span>
+                <!-- Görsel olarak okunaklı olması için 4'lü bloklar halinde gösterilir, tıklandığında boşluksuz kopyalanır -->
+                <span class="block font-mono text-sm sm:text-base font-medium text-neutral-900 tracking-tight break-all">
+                    TR97 0006 4000 0013 4261 0954 51
+                </span>
+            </div>
+            
+            <!-- Kopyala İkonu -->
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-neutral-50 group-hover:bg-neutral-100 flex items-center justify-center text-neutral-500 group-hover:text-neutral-900 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+            </div>
+        </button>
+
+        <!-- Ad Soyad Kartı -->
+        <button 
+            type="button"
+            onclick="copyText('TOLGA DOĞAN', 'Ad Soyad kopyalandı')"
+            class="group w-full text-left bg-white border border-neutral-200 hover:border-neutral-400 active:scale-[0.99] rounded-2xl p-5 transition-all duration-200 flex items-center justify-between gap-4 cursor-pointer focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
+            aria-label="Ad Soyad Kopyala"
+        >
+            <div class="min-w-0 flex-1">
+                <span class="block text-xs font-medium uppercase tracking-wider text-neutral-400 mb-1.5">
+                    Ad Soyad
+                </span>
+                <span class="block text-base sm:text-lg font-medium text-neutral-900 tracking-tight">
+                    TOLGA DOĞAN
+                </span>
+            </div>
+
+            <!-- Kopyala İkonu -->
+            <div class="shrink-0 w-10 h-10 rounded-xl bg-neutral-50 group-hover:bg-neutral-100 flex items-center justify-center text-neutral-500 group-hover:text-neutral-900 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+                </svg>
+            </div>
+        </button>
+
+    </main>
+
+    <!-- Kopyalandı Bildirimi (Toast) -->
+    <div 
+        id="toast" 
+        role="status" 
+        aria-live="polite"
+        class="fixed bottom-8 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none transition-all duration-300 ease-out bg-neutral-900 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2"
+    >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span id="toast-message">Kopyalandı</span>
+    </div>
+
+    <!-- Kopyalama İşlemi ve Bildirim Kontrolü -->
+    <script>
+        let toastTimeout;
+
+        /**
+         * Verilen metni panoya kopyalar ve kullanıcıya bildirim gösterir.
+         * @param {string} text - Kopyalanacak metin
+         * @param {string} message - Bildirimde görünecek mesaj
+         */
+        function copyText(text, message) {
+            try {
+                // Geçici bir textarea elementi oluşturarak güvenilir kopyalama sağla
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                
+                tempInput.select();
+                tempInput.setSelectionRange(0, 99999); // Mobil cihaz uyumluluğu için
+                
+                const successful = document.execCommand('copy');
+                document.body.removeChild(tempInput);
+
+                if (successful) {
+                    showToast(message);
+                } else if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => showToast(message));
+                }
+            } catch (err) {
+                // Yedek yöntem olarak modern Clipboard API dene
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text)
+                        .then(() => showToast(message))
+                        .catch(e => console.error('Kopyalama başarısız:', e));
+                }
+            }
+        }
+
+        /**
+         * Alt kısımda kopyalama bildirimini (toast) görünür yapar.
+         * @param {string} message - Gösterilecek mesaj
+         */
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            // Görünür yap
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            // Önceki zamanlayıcıyı sıfırla
+            clearTimeout(toastTimeout);
+            
+            // 2 saniye sonra gizle
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
