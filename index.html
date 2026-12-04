@@ -93,6 +93,42 @@
             background: linear-gradient(90deg, transparent, #00d2ff, #9d4edd, transparent);
         }
     </style>
+<style id="mt-digital-mobile-ad-style">
+.mt-digital-ad-mobile {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto 1rem;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.035);
+    color: inherit;
+    font: 600 11px/1.35 system-ui, sans-serif;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+.mt-digital-ad-mobile-label {
+    font-weight: 800;
+    letter-spacing: 0.055em;
+}
+.mt-digital-ad-mobile a {
+    color: inherit;
+    font-weight: 800;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+@media (max-width: 639px) {
+    .mt-digital-ad-mobile { display: flex; }
+    .mt-ad-original { display: none !important; }
+}
+</style>
 </head>
 <body class="text-slate-100 flex flex-col items-center justify-center p-4 sm:p-8 antialiased selection:bg-cyan-400 selection:text-slate-950 relative">
 
@@ -196,6 +232,10 @@
                 </text>
             </svg>
         </header>
+<div class="mt-digital-ad-mobile" role="note" aria-label="MT Digital tasarım ve iletişim bilgisi">
+    <span class="mt-digital-ad-mobile-label">TASARIM: MT DIGITAL</span>
+    <a href="tel:+905336940251" aria-label="MT Digital'i 0533 694 02 51 numarasından ara">0533 694 02 51</a>
+</div>
 
         <!-- Buzlu Cam (Glassmorphism) Hesap Bilgileri Kartı -->
         <main class="w-full glass-card rounded-3xl p-5 sm:p-7">
@@ -281,7 +321,7 @@
                 </button>
 
             </div>
-        <footer class="mt-5 pt-3.5 border-t border-cyan-400/20 text-slate-400 text-center text-[11px]">TASARIM: MT DIGITAL 05336940251</footer>
+        <footer class="mt-5 pt-3.5 border-t border-cyan-400/20 text-slate-400 text-center text-[11px] mt-ad-original">TASARIM: MT DIGITAL 05336940251</footer>
         </main>
     </div>
 
