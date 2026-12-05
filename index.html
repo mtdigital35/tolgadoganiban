@@ -96,26 +96,28 @@
 
 <style id="mt-digital-mobile-compact-style">
 @media (max-width: 639px) {
-    body { padding: 8px !important; }
-    header { margin-bottom: 0.5rem !important; }
-    button[data-copy] {
-        padding-top: 0.625rem !important;
-        padding-bottom: 0.625rem !important;
-    }
-    .copy-box { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
-    footer, .mt-signature-row {
-        margin-top: 0.5rem !important;
-        padding-top: 0.4rem !important;
-        padding-bottom: 0.4rem !important;
-    }
-    [class~="space-y-3.5"] > :not([hidden]) ~ :not([hidden]) {
-        margin-top: 0.5rem !important;
-    }
+    body { padding: 4px !important; justify-content: flex-start !important; }
+    header { margin-bottom: 0.375rem !important; }
+    main[class~="flex-1"] { flex: 0 1 auto !important; }
+    main[class~="p-4"], section[class~="p-4"], main[class~="p-5"], section[class~="p-5"] { padding: 0.75rem !important; }
+    main[class~="pt-8"], main[class~="pt-11"] { padding-top: 0.75rem !important; }
+    main[class~="pb-6"], main[class~="pb-8"] { padding-bottom: 0.75rem !important; }
+    header [class~="py-6"], header [class~="py-7"], header [class~="py-8"] { padding-top: 0.75rem !important; padding-bottom: 0.75rem !important; }
+    [class~="mt-4"] { margin-top: 0.5rem !important; }
+    [class~="mb-4"], [class~="mb-5"], [class~="mb-6"] { margin-bottom: 0.5rem !important; }
+    [class~="mt-5"], [class~="mt-6"] { margin-top: 0.25rem !important; }
+    button[data-copy], .copy-box { padding-top: 0.5rem !important; padding-bottom: 0.5rem !important; }
+    footer, .mt-signature-row { margin-top: 0.25rem !important; padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; }
+    [class~="space-y-3.5"] > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem !important; }
     [class~="gap-2.5"] { gap: 0.5rem !important; }
-    .border-t[class~="mt-5"], .border-t[class~="mt-6"] {
-        margin-top: 0.5rem !important;
-        padding-top: 0.4rem !important;
-    }
+    .border-t[class~="mt-5"], .border-t[class~="mt-6"] { margin-top: 0.25rem !important; padding-top: 0.25rem !important; }
+    body.compact-mobile .copy-box { padding-top: 4px !important; padding-bottom: 4px !important; }
+    body.compact-mobile main[class~="p-4"], body.compact-mobile section[class~="p-4"] { padding: 0.5rem !important; }
+    body.compact-mobile [class~="space-y-2.5"] > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem !important; }
+    body.compact-mobile [class~="mb-4"] { margin-bottom: 0.375rem !important; }
+    body.compact-mobile .divider-line { margin-top: 0.25rem !important; margin-bottom: 0.25rem !important; }
+    body.compact-mobile [class~="gap-2.5"] { gap: 0.25rem !important; }
+    body.compact-mobile header > svg[class~="max-w-[330px]"] { max-width: 250px !important; }
 }
 </style>
 </head>
